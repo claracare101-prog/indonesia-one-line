@@ -1,5 +1,15 @@
-out/
-bundle.tar.gz
-*.log
-SUBMISSION.md
+# Dependencies and build output stay out of the repo.
 node_modules/
+dist/
+build/
+
+# The entry output lands here when the program runs.
+output/
+
+# Editor and OS clutter.
+/.vscode/
+.DS_Store
+Thumbs.db
+
+# Local logs.
+*.log

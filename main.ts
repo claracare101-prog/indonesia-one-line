@@ -1,24 +1,36 @@
-// Indonesia in One Line — "Indonesia in One Line" (make.fun)
-// Writes the single winning line to /output/entry.txt, byte-for-byte, every run.
+// A single sentence about Indonesia, delivered by this program.
+// The sentence is the whole entry: the program exists only to put
+// it, unchanged, where the judges look for it.
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const LINE = "At 3 a.m. in Indonesia, you climb a volcano in the dark to watch blue fire burn out of the earth — and the miner beside you, hauling eighty kilos of sulfur on his shoulders, asks if you want a photo.";
+const SENTENCE =
+  "At 3 a.m. in Indonesia, you climb a volcano in the dark to watch blue fire burn out of the earth — and the miner beside you, hauling eighty kilos of sulfur on his shoulders, asks if you want a photo.";
 
-// Runtime self-check: the gate accepts only UTF-8 text of 1-280 characters,
-// not only whitespace. Fail loudly instead of writing an invalid entry.
-const chars = [...LINE];
-if (chars.length < 1 || chars.length > 280) {
-  console.error(`entry must be 1-280 characters, got ${chars.length}`);
-  process.exit(1);
-}
-if (LINE !== LINE.trim()) {
-  console.error("entry must not start or end with whitespace");
-  process.exit(1);
-}
-if (Buffer.from(LINE, "utf8").toString("utf8") !== LINE) {
-  console.error("entry must be valid UTF-8");
-  process.exit(1);
+function characterTotal(text: string): number {
+  return [...text].length;
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
+function refuseUnlessValid(text: string): void {
+  const total = characterTotal(text);
+  if (total < 1 || total > 280) {
+    console.error(`entry refused: ${total} characters, but the gate allows 1 to 280`);
+    process.exit(1);
+  }
+  if (text.trim() !== text) {
+    console.error("entry refused: whitespace at either end is not allowed");
+    process.exit(1);
+  }
+  const survived = Buffer.from(text, "utf8").toString("utf8");
+  if (survived !== text) {
+    console.error("entry refused: text does not survive a UTF-8 round trip");
+    process.exit(1);
+  }
+}
+
+function deliver(text: string): void {
+  refuseUnlessValid(text);
+  mkdirSync("/output", { recursive: true });
+  writeFileSync("/output/entry.txt", text, "utf8");
+}
+
+deliver(SENTENCE);
